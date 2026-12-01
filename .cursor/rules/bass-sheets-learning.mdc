@@ -45,6 +45,10 @@ Read `docs/PROJECT_BRAINSTORMING.md` before planning or coding. Follow its tappe
 10. OCR / LLM → suggerimenti campi (`extracted_text`, key stimata, ecc.).
 11. Dark mode / PWA / stats — solo se servono.
 
+*Backlog UI (annotato 2026-12-01, non urgente):*
+- Più pagine per canzone (oggi 1 immagine/sheet; serve modello multi-page + upload/detail).
+- Toggle/collapse sui gruppi di filtri quando i chip dinamici (genre/tags/…) diventano troppi.
+
 *Fuori scope per ora:* CI Actions / test dedicati (basta build Vercel); Auth stretta.
 
 **Next session (2026-11-24):** sei su `main` (PR #8). Prossimo DIY: filtro tags (stesso schema di genre), oppure ordinamento. Niente deploy/CI salvo richiesta. Supabase free tier può essere in pausa.

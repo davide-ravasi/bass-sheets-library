@@ -6,7 +6,7 @@ import { buildHref } from "@/lib/utils";
 export function SearchInput({
   searchParams,
 }: {
-  searchParams: { status?: string; q?: string; difficulty?: string; genre?: string };
+  searchParams: { status?: string; q?: string; difficulty?: string; genre?: string; tags?: string };
 }) {
   return (
     <form method="GET" action="/" className="flex flex-wrap items-center gap-2">
@@ -30,6 +30,13 @@ export function SearchInput({
           value={searchParams.genre}
         />
       ) : null}
+      {searchParams.tags ? (
+        <input
+          type="hidden"
+          name="tags"
+          value={searchParams.tags}
+        />
+      ) : null}
       <Input
         id="input-search"
         type="text"
@@ -39,7 +46,7 @@ export function SearchInput({
       />
       {searchParams.q && (
         <Link
-          href={buildHref({ status: searchParams.status, difficulty: searchParams.difficulty, genre: searchParams.genre })}
+          href={buildHref({ status: searchParams.status, difficulty: searchParams.difficulty, genre: searchParams.genre, tags: searchParams.tags })}
           className="text-sm text-muted-foreground hover:text-foreground"
         >
           Clear search

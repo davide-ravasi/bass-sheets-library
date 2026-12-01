@@ -36,12 +36,13 @@ const filterAllActive = "border-border bg-muted text-foreground";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; difficulty?: string; genre?: string; q?: string }>;
+  searchParams: Promise<{ status?: string; difficulty?: string; genre?: string; tags?: string; q?: string }>;
 }) {
   const {
     status: statusParam,
     difficulty: difficultyParam,
     genre: genreParam,
+    tags: tagsParam,
     q: queryParam,
   } = await searchParams;
   const status =
@@ -57,15 +58,23 @@ export default async function Home({
     .select("id, title, artist, thumbnail_url, created_at")
     .order("created_at", { ascending: false });
 
+  // Genres ----------------------------------
   let genreQuery = supabase.from("sheets").select("genre");
-
   const { data: genresData, error: genreError } = await genreQuery;
-
   let genresList = genresData?.filter((genre) => Array.isArray(genre.genre) && genre.genre.length !== 0)
                             .reduce((acc, curr) => [...acc, ...curr.genre], [] as string[]);
   genresList = [...new Set(genresList)];
   genresList?.sort((a, b) => a.localeCompare(b));
   genresList?.unshift("All");
+
+  // Tags
+  let tagsQuery = supabase.from("sheets").select("tags");
+  const { data: tagsData, error: tagsError } = await tagsQuery;
+  let tagsList = tagsData?.filter((tag) => Array.isArray(tag.tags) && tag.tags.length !== 0)
+                            .reduce((acc, curr) => [...acc, ...curr.tags], [] as string[]);
+  tagsList = [...new Set(tagsList)];
+  tagsList?.sort((a, b) => a.localeCompare(b));
+  tagsList?.unshift("All");
 
   if (status) {
     query = query.eq("status", status);
@@ -92,6 +101,12 @@ export default async function Home({
     query = query.contains("genre", [genres]);
   }
 
+  // Tags ----------------------------------
+  const tags = tagsParam ? tagsParam : undefined;
+  if (tags) {
+    query = query.contains("tags", [tags]);
+  }
+
   if (queryParam) {
     query = query.or(
       `title.ilike.%${queryParam}%,artist.ilike.%${queryParam}%`,
@@ -114,7 +129,7 @@ export default async function Home({
           </span>
           {genresList?.map((genre) => {
             const isActive = genre === "All" ? !genres : genres === genre;
-            const href = buildHref({ status, difficulty, genre: genre === "All" ? undefined : genre, query: queryParam });
+            const href = buildHref({ status, difficulty, genre: genre === "All" ? undefined : genre, tags, query: queryParam });
 
             return (
               <Link
@@ -133,7 +148,7 @@ export default async function Home({
           </span>
           {statusOptions.map(({ value, label }) => {
             const isActive = value === "" ? !status : status === value;
-            const href = buildHref({ status: value, difficulty, genre: genres, query: queryParam });
+            const href = buildHref({ status: value, difficulty, genre: genres, tags, query: queryParam });
             const activeClass =
               value === "" ? filterAllActive : statusStyle[value];
 
@@ -150,10 +165,29 @@ export default async function Home({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">
+            Filter by tags:
+          </span>
+          {tagsList?.map((tag) => {
+            const isActive = tag === "All" ? !tags : tags === tag;
+            const href = buildHref({ status, difficulty, genre: genres, tags: tag === "All" ? undefined : tag, query: queryParam });
+
+            return (
+              <Link
+                key={tag}
+                href={href}
+                className={cn(filterBase, isActive ? filterAllActive : filterIdle)}
+              >
+                {tag.charAt(0).toUpperCase() + tag.slice(1)}
+              </Link>
+            );
+          })}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">
             Filter by difficulty:
           </span>
           {[0, 1, 2, 3, 4, 5].map((level) => {
-            const href = buildHref({ status, difficulty: level === 0 ? undefined : level.toString(), genre: genres, query: queryParam });
+            const href = buildHref({ status, difficulty: level === 0 ? undefined : level.toString(), genre: genres, tags, query: queryParam });
 
             const isActive =
               level === 0
@@ -173,9 +207,9 @@ export default async function Home({
         </div>
 
         <SearchInput
-          searchParams={{ status, q: queryParam, difficulty, genre: genres }}
+          searchParams={{ status, q: queryParam, difficulty, genre: genres, tags }}
         />
-        {(status || queryParam || difficulty || genres) && (
+        {(status || queryParam || difficulty || genres || tags) && (
           <Link
             href="/"
             className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
