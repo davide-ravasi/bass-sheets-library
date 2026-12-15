@@ -13,7 +13,7 @@ Read `docs/PROJECT_BRAINSTORMING.md` before planning or coding. Follow its tappe
 
 **Database schema & CHECKs:** `docs/DATABASE_SCHEMA.md` (Supabase UI often hides check constraints; use SQL there).
 
-**Progress (updated 2026-11-24):**
+**Progress (updated 2026-12-15):**
 - TAPPA 1–3 done (Next.js, shadcn, Supabase foundation).
 - TAPPA 4: upload with preview, `fileInputKey`, full metadata form (Identity / Music / Practice / Classification / Notes / File). Required: title, artist, file. Empty → null. Arrays via comma-split (`genre`, `techniques`, `tags`). Select values match CHECKs (`status`, `difficulty`, `notation_type`).
 - TAPPA 5: home grid + detail `/sheets/[id]` — sticky aside, status Badge, music MetaChips, genre/techniques/tags chips, notes block, conditional nulls.
@@ -24,7 +24,7 @@ Read `docs/PROJECT_BRAINSTORMING.md` before planning or coding. Follow its tappe
 - TAPPA 6 search **merged to main** (2026-10-21): `?q=` + `.or` title/artist; AND status; form GET; `URLSearchParams` chips; Clear search / Clear filters.
 - Not in UI yet: OCR `extracted_text` (later).
 
-**Programma (aggiornato 2026-11-24) — tenere questo ordine:**
+**Programma (aggiornato 2026-12-15) — tenere questo ordine:**
 
 *Subito*
 1. ~~Merge PR search → `main`~~ ✅
@@ -32,8 +32,12 @@ Read `docs/PROJECT_BRAINSTORMING.md` before planning or coding. Follow its tappe
 
 *TAPPA 6 — resto filtri*
 3. ~~Filtro difficulty~~ ✅ mergiato su `main` (PR #7, 2026-11-18). Chip All+1–5, persistenza status/`q`/difficulty, Clear search/filters. `difficulty` solo `"1"`…`"5"` (come `status`); `filterIdle` sui chip inattivi; `buildHref` in `lib/utils.ts` (chip + Clear search). All = nessun parametro (`undefined`, non `"0"`): in `isActive`, All è `!difficulty`. `"0"` è truthy in `if (difficulty)`.
-4. ~~Filtro genre~~ ✅ mergiato su `main` (PR #8, 2026-11-24). `?genre=` + `.contains` (`cs`); persistenza in `buildHref` + SearchInput + Clear filters; chip dinamici (query `.select("genre")` → flatten + `Set` + sort + All); upload `genre` in lowercase; DB già normalizzato minuscolo. Tags (stesso schema) ancora da fare.
-5. Ordinamento (newest / title / difficulty).
+4. ~~Filtro genre~~ ✅ mergiato su `main` (PR #8, 2026-11-24). `?genre=` + `.contains` (`cs`); persistenza; chip dinamici; upload lowercase.
+4b. ~~Filtro tags~~ ✅ mergiato su `main` (PR #9, 2026-12-01). Stesso schema di genre: `?tags=` + `.contains` sulla colonna `tags`; chip dinamici; persistenza in `buildHref` + SearchInput. Imparato: `tag` (loop chip) ≠ `tags` (filtro URL); All solo nel loop. Upload tags: lowercase ancora opzionale.
+5. Ordinamento (newest / title / difficulty) — **in corso** (modifiche locali su `main`, non ancora branch/PR):
+   - Fatto: `?sort=` validato (`newest`|`title`|`difficulty`); `.order` (newest/`undefined` → `created_at` desc; title/difficulty → asc); `sort` in `buildHref` + persistenza nei chip filtri + SearchInput hidden; Clear filters = `buildHref({ sort })` (azzera filtri, **tiene** sort).
+   - Decisione: sort separato dai filtri — reset sort = chip Newest con `sort: undefined` (non Clear filters).
+   - Prossima sessione DIY: **chip UI** Sort by (Newest / Title / Difficulty), `filterIdle`/`filterAllActive`; Newest attivo se `!sort`; passare `sort` ripulito a SearchInput (non `sortParam`). Poi branch/PR.
 6. (Opz.) Debounce search live — non urgente; GET submit ok.
 
 *Uso quotidiano*
@@ -51,7 +55,7 @@ Read `docs/PROJECT_BRAINSTORMING.md` before planning or coding. Follow its tappe
 
 *Fuori scope per ora:* CI Actions / test dedicati (basta build Vercel); Auth stretta.
 
-**Next session (2026-11-24):** sei su `main` (PR #8). Prossimo DIY: filtro tags (stesso schema di genre), oppure ordinamento. Niente deploy/CI salvo richiesta. Supabase free tier può essere in pausa.
+**Next session (2026-12-15, stop):** su `main` con sort query+persistenza non committati. Riparti DIY dai chip Sort. Sort ≠ filtri (Clear filters tiene sort; Newest resetta sort). Niente deploy/CI.
 
 ## Review notes (2026-09-07)
 
