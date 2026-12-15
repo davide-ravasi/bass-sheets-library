@@ -11,11 +11,12 @@ interface buildHrefParams {
   genre?: string;
   tags?: string;
   query?: string;
+  sort?: string;
 }
 
 export function buildHref(params: buildHrefParams) {
   const searchParams = new URLSearchParams();
-  const { status, difficulty, genre, tags, query } = params;
+  const { status, difficulty, genre, tags, query, sort } = params;
 
   if (status) {
     searchParams.set("status", status);
@@ -31,6 +32,9 @@ export function buildHref(params: buildHrefParams) {
   }
   if (query) {
     searchParams.set("q", query);
+  }
+  if (sort) {
+    searchParams.set("sort", sort);
   }
 
   return searchParams.toString() ? `/?${searchParams.toString()}` : "/";
